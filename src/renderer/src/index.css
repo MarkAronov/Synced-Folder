@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/*
+ * Design tokens. Names follow shadcn/ui (as used in Pars and SkillVector) so the
+ * components read the same. Values are oklch; the pairs below were chosen for
+ * WCAG 2.2 AA text contrast (4.5:1) and are re-checked with axe-core against the
+ * running app in both colour schemes.
+ */
+:root {
+	color-scheme: light dark;
+	--background: oklch(0.985 0.003 255);
+	--foreground: oklch(0.22 0.02 255);
+	--card: oklch(1 0 0);
+	--card-foreground: oklch(0.22 0.02 255);
+	--muted: oklch(0.955 0.006 255);
+	--muted-foreground: oklch(0.46 0.02 255);
+	--border: oklch(0.9 0.008 255);
+	--input: oklch(0.82 0.01 255);
+	--primary: oklch(0.47 0.1 190);
+	--primary-foreground: oklch(0.99 0.005 190);
+	--accent: oklch(0.95 0.03 190);
+	--accent-foreground: oklch(0.32 0.07 190);
+	--success: oklch(0.45 0.11 155);
+	--warning: oklch(0.46 0.1 70);
+	--destructive: oklch(0.5 0.19 27);
+	--ring: oklch(0.55 0.12 190);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--background: oklch(0.165 0.014 255);
+		--foreground: oklch(0.96 0.005 255);
+		--card: oklch(0.205 0.016 255);
+		--card-foreground: oklch(0.96 0.005 255);
+		--muted: oklch(0.25 0.018 255);
+		--muted-foreground: oklch(0.74 0.02 255);
+		--border: oklch(0.3 0.02 255);
+		--input: oklch(0.38 0.022 255);
+		--primary: oklch(0.8 0.13 178);
+		--primary-foreground: oklch(0.2 0.03 190);
+		--accent: oklch(0.28 0.05 190);
+		--accent-foreground: oklch(0.88 0.09 178);
+		--success: oklch(0.8 0.15 155);
+		--warning: oklch(0.82 0.13 80);
+		--destructive: oklch(0.74 0.16 25);
+		--ring: oklch(0.7 0.12 185);
+	}
+}
+
+@theme inline {
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-success: var(--success);
+	--color-warning: var(--warning);
+	--color-destructive: var(--destructive);
+	--color-ring: var(--ring);
+	--font-sans:
+		"Geist Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+	--font-mono:
+		"Geist Mono Variable", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+@layer base {
+	* {
+		border-color: var(--border);
+	}
+	body {
+		background: var(--background);
+		color: var(--foreground);
+		font-family: var(--font-sans);
+		-webkit-font-smoothing: antialiased;
+	}
+	/* One visible focus style for every interactive element (WCAG 2.4.7). */
+	:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+}
+
+/* !important is deliberate: it has to beat Tailwind's transition and animation utilities. */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		/* biome-ignore lint/complexity/noImportantStyles: see note above */
+		animation-duration: 0.01ms !important;
+		/* biome-ignore lint/complexity/noImportantStyles: see note above */
+		transition-duration: 0.01ms !important;
+	}
+}

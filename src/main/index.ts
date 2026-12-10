@@ -121,9 +121,20 @@ if (!app.requestSingleInstanceLock()) {
 	});
 
 	app.whenReady().then(async () => {
-		// The app asks for no browser permissions (camera, notifications and so on).
-		session.defaultSession.setPermissionRequestHandler((_wc, _p, deny) =>
-			deny(false),
+		// The page may not ask for browser permissions (camera, location, notifications...)
+		// with one exception: writing text to the clipboard, which the copy buttons use.
+		// Without this carve-out the blanket deny also broke "Copy pairing code".
+		const allowed = (
+			permission: string,
+			contents: Electron.WebContents | null,
+		) =>
+			permission === 'clipboard-sanitized-write' &&
+			contents === mainWindow?.webContents;
+		session.defaultSession.setPermissionRequestHandler(
+			(contents, permission, grant) => grant(allowed(permission, contents)),
+		);
+		session.defaultSession.setPermissionCheckHandler((contents, permission) =>
+			allowed(permission, contents),
 		);
 
 		engine = new SyncEngine({

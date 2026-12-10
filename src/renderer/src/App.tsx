@@ -1,104 +1,70 @@
-import { type FormEvent, useState } from 'react';
+import { CircleAlert, X } from 'lucide-react';
+import { ActivityLog } from './components/ActivityLog';
+import { Header } from './components/Header';
+import { OffersList } from './components/OffersList';
+import { PairingCard } from './components/PairingCard';
+import { PartnersCard } from './components/PartnersCard';
+import { SharesCard } from './components/SharesCard';
+import { Button } from './components/ui/button';
 import { useEngine } from './useEngine';
 
-/** Plain, working markup. The next commit restyles it; the behaviour stays. */
 export function App() {
 	const engine = useEngine();
-	const [address, setAddress] = useState('');
-	const [code, setCode] = useState('');
 	const { state } = engine;
 
-	if (!state) return <p>Starting…</p>;
-
-	const submit = async (event: FormEvent) => {
-		event.preventDefault();
-		if (await engine.addPartner(address, code)) {
-			setAddress('');
-			setCode('');
-		}
-	};
+	if (!state) {
+		return (
+			<p className="p-8 text-muted-foreground" role="status">
+				Starting
+			</p>
+		);
+	}
 
 	return (
-		<main>
-			<h1>Synced Folder</h1>
-			<p>
-				This computer: {state.addresses.join(', ') || 'no network found'}, port{' '}
-				{state.port}. Pairing code: <strong>{state.pairingCode}</strong>
-			</p>
-			{engine.error && <p role="alert">{engine.error}</p>}
-
-			<h2>Partners</h2>
-			<ul>
-				{state.partners.map((p) => (
-					<li key={p.id}>
-						{p.name} {p.online ? '(online)' : '(offline)'}
-						<button
-							type="button"
-							disabled={!p.online}
-							onClick={() => engine.shareFolder(p.id)}
+		<div className="min-h-screen">
+			<Header state={state} />
+			<main className="mx-auto max-w-5xl space-y-6 px-6 py-8">
+				{engine.error && (
+					<div
+						role="alert"
+						className="flex items-start gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-sm"
+					>
+						<CircleAlert
+							className="mt-0.5 size-4 shrink-0 text-destructive"
+							aria-hidden="true"
+						/>
+						<p className="flex-1">{engine.error}</p>
+						<Button
+							variant="ghost"
+							size="icon"
+							className="-m-2 size-8"
+							aria-label="Dismiss message"
+							onClick={engine.clearError}
 						>
-							Share a folder
-						</button>
-						<button type="button" onClick={() => engine.removePartner(p.id)}>
-							Remove
-						</button>
-					</li>
-				))}
-			</ul>
-			<form onSubmit={submit}>
-				<label>
-					Partner address
-					<input
-						value={address}
-						onChange={(e) => setAddress(e.target.value)}
-						placeholder="192.168.1.20:9000"
+							<X />
+						</Button>
+					</div>
+				)}
+				<OffersList
+					offers={state.offers}
+					onAccept={engine.acceptOffer}
+					onDecline={engine.declineOffer}
+				/>
+				<div className="grid gap-6 lg:grid-cols-2">
+					<PairingCard state={state} onConnect={engine.addPartner} />
+					<PartnersCard
+						partners={state.partners}
+						onShare={engine.shareFolder}
+						onRemove={engine.removePartner}
 					/>
-				</label>
-				<label>
-					Their pairing code
-					<input
-						value={code}
-						onChange={(e) => setCode(e.target.value)}
-						inputMode="numeric"
-						maxLength={6}
-					/>
-				</label>
-				<button type="submit">Connect</button>
-			</form>
-
-			<h2>Incoming offers</h2>
-			<ul>
-				{state.offers.map((o) => (
-					<li key={o.id}>
-						{o.peerName} wants to share “{o.name}”
-						<button type="button" onClick={() => engine.acceptOffer(o.id)}>
-							Accept
-						</button>
-						<button type="button" onClick={() => engine.declineOffer(o.id)}>
-							Decline
-						</button>
-					</li>
-				))}
-			</ul>
-
-			<h2>Shared folders</h2>
-			<ul>
-				{state.shares.map((s) => (
-					<li key={s.id}>
-						{s.name} at {s.localPath} ({s.status})
-						<button type="button" onClick={() => engine.removeShare(s.id)}>
-							Stop sharing
-						</button>
-					</li>
-				))}
-			</ul>
-
-			<h2>Activity</h2>
-			<ul aria-live="polite">
-				{[...state.notices].reverse().map((n) => (
-					<li key={n.id}>{n.message}</li>
-				))}
-			</ul>
-		</main>
+				</div>
+				<SharesCard
+					shares={state.shares}
+					partners={state.partners}
+					onRemove={engine.removeShare}
+				/>
+				<ActivityLog notices={state.notices} />
+			</main>
+		</div>
 	);
 }
