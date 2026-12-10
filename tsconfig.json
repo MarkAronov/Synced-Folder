@@ -1,19 +1,22 @@
 {
-  "compilerOptions": {
-    "incremental": true,
-    "target": "es2021",
-    "module": "commonjs",
-    "lib": ["dom", "es2021"],
-    "jsx": "react-jsx",
-    "strict": true,
-    "sourceMap": true,
-    "baseUrl": "./src",
-    "moduleResolution": "node",
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
-    "resolveJsonModule": true,
-    "allowJs": true,
-    "outDir": ".erb/dll"
-  },
-  "exclude": ["test", "release/build", "release/app/dist", ".erb/dll"]
+	"compilerOptions": {
+		"target": "ES2023",
+		"lib": ["ES2023"],
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"strict": true,
+		"noEmit": true,
+		"skipLibCheck": true,
+		"isolatedModules": true,
+		"esModuleInterop": true,
+		"resolveJsonModule": true,
+		"types": ["node"]
+	},
+	"include": [
+		"src/main/**/*",
+		"src/preload/**/*",
+		"src/shared/**/*",
+		"electron.vite.config.ts",
+		"vitest.config.mts"
+	]
 }
