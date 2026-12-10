@@ -984,13 +984,22 @@ export class SyncEngine {
 		}
 	}
 
-	/** Read a file unless it is gone or over the cap (then warn: failures are loud). */
+	/**
+	 * Read a file unless it is gone or over the cap (then warn: failures are loud).
+	 *
+	 * Opens the file once and asks the open handle for its size. A path-based
+	 * stat followed by a path-based read is a check-then-use race (the file can
+	 * be swapped between the two calls, and CodeQL flags it as
+	 * js/file-system-race); fstat on the handle checks the very file we read.
+	 */
 	private async readWithinLimit(
 		absolute: string,
 		rel: string,
 	): Promise<Buffer | null> {
+		let handle: fs.FileHandle | undefined;
 		try {
-			const stat = await fs.stat(absolute);
+			handle = await fs.open(absolute, 'r');
+			const stat = await handle.stat();
 			if (!stat.isFile()) return null;
 			if (stat.size > this.maxFileBytes) {
 				this.notify(
@@ -999,10 +1008,14 @@ export class SyncEngine {
 				);
 				return null;
 			}
-			return await fs.readFile(absolute);
+			return await handle.readFile();
 		} catch (error) {
-			if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+			// ENOENT: gone. EISDIR: a directory opened for reading (Windows reports EISDIR/EPERM).
+			const code = (error as NodeJS.ErrnoException).code;
+			if (code === 'ENOENT' || code === 'EISDIR') return null;
 			throw error;
+		} finally {
+			await handle?.close();
 		}
 	}
 
