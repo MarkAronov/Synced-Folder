@@ -1,135 +1,74 @@
 {
-	"description": "",
+	"name": "synced-folder",
+	"version": "1.0.0",
+	"description": "Keep folders in sync between computers on the same network, no cloud and no database.",
 	"license": "MIT",
 	"author": {
 		"name": "Mark Aronov"
 	},
-	"main": "./src/main/main.ts",
+	"private": true,
+	"main": "./out/main/index.js",
 	"scripts": {
-		"build": "concurrently \"npm run build:main\" \"npm run build:renderer\"",
-		"build:main": "cross-env NODE_ENV=production TS_NODE_TRANSPILE_ONLY=true webpack --config ./.erb/configs/webpack.config.main.prod.ts",
-		"build:renderer": "cross-env NODE_ENV=production TS_NODE_TRANSPILE_ONLY=true webpack --config ./.erb/configs/webpack.config.renderer.prod.ts",
-		"postinstall": "ts-node .erb/scripts/check-native-dep.js && electron-builder install-app-deps && cross-env NODE_ENV=development TS_NODE_TRANSPILE_ONLY=true webpack --config ./.erb/configs/webpack.config.renderer.dev.dll.ts",
-		"lint": "biome lint .",
-		"package": "ts-node ./.erb/scripts/clean.js dist && npm run build && electron-builder build --publish never",
+		"dev": "electron-vite dev",
+		"build": "electron-vite build",
+		"preview": "electron-vite preview",
+		"package": "electron-vite build && electron-builder",
+		"package:dir": "electron-vite build && electron-builder --dir",
 		"prepare": "husky",
-		"rebuild": "electron-rebuild --parallel --types prod,dev,optional --module-dir release/app",
-		"start:all": "ts-node ./.erb/scripts/check-port-in-use.js && npm run start:renderer",
-		"start:main": "cross-env NODE_ENV=development electronmon -r ts-node/register/transpile-only .",
-		"start:preload": "cross-env NODE_ENV=development TS_NODE_TRANSPILE_ONLY=true webpack --config ./.erb/configs/webpack.config.preload.dev.ts",
-		"start:renderer": "cross-env NODE_ENV=development TS_NODE_TRANSPILE_ONLY=true webpack serve --config ./.erb/configs/webpack.config.renderer.dev.ts",
-		"test": "vitest run --reporter verbose",
-		"start": "concurrently \"cd backend && npm run start\" \"npm run start:all\"",
+		"lint": "biome lint .",
 		"format": "biome format --write .",
 		"check": "biome check .",
 		"check:fix": "biome check --write .",
-		"typecheck": "tsc --noEmit",
+		"typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+		"test": "vitest run --reporter verbose",
 		"test:watch": "vitest --reporter verbose"
 	},
-	"browserslist": [],
 	"dependencies": {
-		"@emotion/react": "^11.10.5",
-		"@emotion/styled": "^11.10.5",
-		"@mui/icons-material": "^5.11.0",
-		"@mui/lab": "^5.0.0-alpha.117",
-		"@mui/material": "^5.11.6",
 		"chokidar": "^4.0.3",
-		"electron-debug": "^3.2.0",
-		"electron-log": "^4.4.8",
-		"electron-updater": "^5.2.3",
-		"react": "^18.2.0",
-		"react-dom": "^18.2.0",
-		"react-router-dom": "^6.4.0",
 		"socket.io": "^4.8.4",
 		"socket.io-client": "^4.5.4",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.10",
-		"@electron/notarize": "^1.2.3",
-		"@electron/rebuild": "^3.2.10",
-		"@pmmmwh/react-refresh-webpack-plugin": "^0.5.7",
-		"@svgr/webpack": "^6.3.1",
-		"@teamsupercell/typings-for-css-modules-loader": "^2.5.1",
-		"@testing-library/react": "^13.3.0",
 		"@types/node": "^24",
-		"@types/react": "^18.0.17",
-		"@types/react-dom": "^18.0.6",
-		"@types/terser-webpack-plugin": "^5.0.4",
-		"@types/webpack-bundle-analyzer": "^4.4.2",
-		"browserslist-config-erb": "^0.0.3",
-		"chalk": "^4.1.2",
-		"concurrently": "^7.6.0",
-		"core-js": "^3.24.1",
-		"cross-env": "^7.0.3",
-		"css-loader": "^6.7.1",
-		"css-minimizer-webpack-plugin": "^4.0.0",
-		"detect-port": "^1.3.0",
-		"electron": "^20.0.2",
-		"electron-builder": "^23.3.3",
-		"electron-devtools-installer": "^3.2.0",
-		"electronmon": "^2.0.2",
-		"file-loader": "^6.2.0",
-		"html-webpack-plugin": "^5.5.0",
+		"@types/react": "^19.2.0",
+		"@types/react-dom": "^19.2.0",
+		"@vitejs/plugin-react": "^6.3.1",
+		"electron": "^45.7.0",
+		"electron-builder": "^26.18.0",
+		"electron-vite": "^6.0.0",
 		"husky": "^9.1.7",
 		"lint-staged": "^16.2.7",
-		"mini-css-extract-plugin": "^2.6.1",
-		"react-refresh": "^0.14.0",
-		"rimraf": "^3.0.2",
-		"sass": "^1.54.4",
-		"sass-loader": "^13.0.2",
-		"style-loader": "^3.3.1",
-		"terser-webpack-plugin": "^5.3.5",
-		"ts-loader": "^9.3.1",
-		"ts-node": "^10.9.1",
-		"tsconfig-paths-webpack-plugin": "^4.0.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
 		"typescript": "~5.9.3",
-		"url-loader": "^4.1.1",
-		"vitest": "^5.1.2",
-		"webpack": "^5.74.0",
-		"webpack-bundle-analyzer": "^4.5.0",
-		"webpack-cli": "^4.10.0",
-		"webpack-dev-server": "^4.10.0",
-		"webpack-merge": "^5.8.0"
+		"vite": "^8.4.2",
+		"vitest": "^5.1.2"
 	},
+	"trustedDependencies": [
+		"electron"
+	],
 	"build": {
-		"productName": "ElectronReact",
-		"appId": "org.erb.ElectronReact",
-		"asar": true,
-		"asarUnpack": "**\\*.{node,dll}",
+		"appId": "dev.markaronov.syncedfolder",
+		"productName": "Synced Folder",
+		"directories": {
+			"buildResources": "assets",
+			"output": "release"
+		},
 		"files": [
-			"dist",
-			"node_modules",
+			"out/**",
 			"package.json"
 		],
-		"afterSign": ".erb/scripts/notarize.js",
+		"asar": true,
 		"mac": {
-			"target": {
-				"target": "default",
-				"arch": [
-					"arm64",
-					"x64"
-				]
-			},
-			"type": "distribution",
-			"hardenedRuntime": true,
+			"category": "public.app-category.utilities",
+			"target": [
+				"dmg"
+			],
 			"entitlements": "assets/entitlements.mac.plist",
 			"entitlementsInherit": "assets/entitlements.mac.plist",
-			"gatekeeperAssess": false
-		},
-		"dmg": {
-			"contents": [
-				{
-					"x": 130,
-					"y": 220
-				},
-				{
-					"x": 410,
-					"y": 220,
-					"type": "link",
-					"path": "/Applications"
-				}
-			]
+			"hardenedRuntime": true
 		},
 		"win": {
 			"target": [
@@ -140,25 +79,7 @@
 			"target": [
 				"AppImage"
 			],
-			"category": "Development"
-		},
-		"directories": {
-			"app": "release/app",
-			"buildResources": "assets",
-			"output": "release/build"
-		},
-		"extraResources": [
-			"./assets/**"
-		]
-	},
-	"collective": {
-		"url": "https://opencollective.com/electron-react-boilerplate-594"
-	},
-	"electronmon": {
-		"patterns": [
-			"!**/**",
-			"src/main/**"
-		],
-		"logLevel": "quiet"
+			"category": "Utility"
+		}
 	}
 }

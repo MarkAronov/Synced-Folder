@@ -103,43 +103,12 @@ export const Messages = {
 export type MessageName = keyof typeof Messages;
 export type MessageOf<K extends MessageName> = z.infer<(typeof Messages)[K]>;
 
-/** What the UI is allowed to see. Plain data, safe to send over IPC. */
-export interface PartnerView {
-	id: string;
-	name: string;
-	/** How we reach them, or the address they connected from. */
-	address: string | null;
-	online: boolean;
-}
-export interface ShareView {
-	id: string;
-	name: string;
-	localPath: string;
-	peerId: string;
-	/** waiting: offered, not yet accepted. active: syncing. offline: partner not connected. */
-	status: 'waiting' | 'active' | 'offline';
-}
-export interface OfferView {
-	id: string;
-	name: string;
-	peerId: string;
-	peerName: string;
-}
-export interface Notice {
-	id: number;
-	level: 'info' | 'warn' | 'error';
-	message: string;
-	at: number;
-}
-export interface EngineState {
-	name: string;
-	port: number;
-	/** Local IPv4 addresses a partner could use. */
-	addresses: string[];
-	pairingCode: string;
-	pairingExpiresAt: number;
-	partners: PartnerView[];
-	shares: ShareView[];
-	offers: OfferView[];
-	notices: Notice[];
-}
+// The view types the UI receives live in shared/ so the renderer can import them
+// without pulling in this file (and through it, Node-only modules).
+export type {
+	EngineState,
+	Notice,
+	OfferView,
+	PartnerView,
+	ShareView,
+} from '../../shared/types';

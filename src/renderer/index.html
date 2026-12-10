@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<!--
+			The built app loads from file://, where no HTTP header can carry a policy,
+			so the policy lives here. Scripts only from the app itself; no network from
+			the page (all sync traffic is the main process's). Dev mode loosens script
+			and connect rules for Vite's hot reload; see electron.vite.config.ts.
+		-->
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+		/>
+		<title>Synced Folder</title>
+	</head>
+	<body>
+		<div id="root"></div>
+		<script type="module" src="/src/main.tsx"></script>
+	</body>
+</html>
