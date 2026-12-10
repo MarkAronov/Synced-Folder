@@ -1,0 +1,12 @@
+# Secrets scan, mirrors Pars/.husky/pre-commit.
+# Skip with SKIP_GITLEAKS=1 only when you know why.
+if [ -z "$SKIP_GITLEAKS" ]; then
+  if command -v gitleaks > /dev/null 2>&1; then
+    gitleaks protect --staged --verbose --redact
+  elif command -v docker > /dev/null 2>&1; then
+    docker run --rm -v "$(pwd)":/repo -w /repo ghcr.io/gitleaks/gitleaks:latest protect --staged --verbose --redact
+  fi
+fi
+
+# Lint + format staged files
+bunx lint-staged
