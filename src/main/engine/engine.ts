@@ -197,6 +197,13 @@ const linkOf = (socket: ServerSocket | ClientSocket): Link => ({
 	},
 });
 
+/**
+ * Where a socket came from, as people write it. Node reports IPv4 peers on a
+ * dual-stack server as "::ffff:192.168.1.5"; show and key them as plain IPv4.
+ */
+const remoteAddress = (socket: ServerSocket): string =>
+	socket.handshake.address.replace(/^::ffff:/i, '');
+
 const safeEqual = (a: string, b: string): boolean => {
 	const left = Buffer.from(a);
 	const right = Buffer.from(b);
@@ -581,7 +588,7 @@ export class SyncEngine {
 		if (auth.peerId === this.id) return new Error('self');
 
 		if (auth.kind === 'pair') {
-			const address = socket.handshake.address;
+			const address = remoteAddress(socket);
 			this.refreshCodeIfExpired();
 			if (this.isRateLimited(address)) return new Error('rate-limited');
 			if (!safeEqual(auth.code, this.code)) {
@@ -614,13 +621,13 @@ export class SyncEngine {
 				data.peerId,
 				data.name ?? 'Partner',
 				secret,
-				socket.handshake.address,
+				remoteAddress(socket),
 			);
 			// A code is good for one pairing.
 			this.rotateCode();
 		}
 		if (!peer) return void socket.disconnect();
-		peer.address = peer.dial ? peer.address : socket.handshake.address;
+		peer.address = peer.dial ? peer.address : remoteAddress(socket);
 		this.bindPeer(peer, link);
 		socket.emit('welcome', { peerId: this.id, name: this.name, secret });
 		this.markOnline(peer, link);

@@ -101,6 +101,8 @@ describe('pairing', () => {
 			name: 'b',
 			online: true,
 		});
+		// Node reports IPv4 peers as "::ffff:127.0.0.1"; the list shows plain IPv4.
+		expect(b.engine.getState().partners[0]?.address).toBe('127.0.0.1');
 		expect(b.engine.getState().partners[0]).toMatchObject({
 			name: 'a',
 			online: true,
