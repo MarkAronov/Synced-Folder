@@ -28,12 +28,12 @@ export function PartnersCard({
 	const { pending, run } = usePending();
 
 	return (
-		<Card>
+		<Card className="max-h-[45%] shrink-0">
 			<CardHeader>
 				<CardTitle>Partners</CardTitle>
 				<CardDescription>Computers you have paired with.</CardDescription>
 			</CardHeader>
-			<CardContent>
+			<CardContent className="overflow-y-auto">
 				{partners.length === 0 ? (
 					<p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
 						No partners yet. Connect a computer to start sharing folders.

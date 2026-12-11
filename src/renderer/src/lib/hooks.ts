@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 /** Re-render every `intervalMs` with the current time (for countdowns). */
 export function useNow(intervalMs = 1000): number {
@@ -22,4 +22,20 @@ export function usePending() {
 		}
 	}, []);
 	return { pending, run };
+}
+
+/**
+ * Whether a CSS media query currently matches, live as the window resizes.
+ * useSyncExternalStore is the React-sanctioned way to read browser state that
+ * changes outside React (no tearing, no effect-then-setState flash).
+ */
+export function useMediaQuery(query: string): boolean {
+	return useSyncExternalStore(
+		(onChange) => {
+			const list = window.matchMedia(query);
+			list.addEventListener('change', onChange);
+			return () => list.removeEventListener('change', onChange);
+		},
+		() => window.matchMedia(query).matches,
+	);
 }
