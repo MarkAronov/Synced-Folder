@@ -21,16 +21,12 @@ const LEVEL = {
  */
 export function ActivityLog({ notices }: { notices: Notice[] }) {
 	return (
-		<Card>
+		<Card className="min-h-32 flex-1">
 			<CardHeader>
 				<CardTitle>Activity</CardTitle>
 			</CardHeader>
-			<CardContent>
-				<div
-					role="log"
-					aria-label="Activity"
-					className="max-h-56 overflow-y-auto"
-				>
+			<CardContent className="flex-1 overflow-y-auto">
+				<div role="log" aria-label="Activity">
 					{notices.length === 0 ? (
 						<p className="text-sm text-muted-foreground">
 							Nothing has happened yet.

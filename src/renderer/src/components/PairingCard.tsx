@@ -42,7 +42,7 @@ export function PairingCard({ state, onConnect }: PairingCardProps) {
 	};
 
 	return (
-		<Card>
+		<Card className="overflow-y-auto">
 			<CardHeader>
 				<CardTitle>Connect a computer</CardTitle>
 				<CardDescription>
@@ -50,7 +50,7 @@ export function PairingCard({ state, onConnect }: PairingCardProps) {
 					folders as you like.
 				</CardDescription>
 			</CardHeader>
-			<CardContent className="space-y-6">
+			<CardContent className="space-y-4">
 				<div className="rounded-lg border border-dashed bg-accent/50 p-4">
 					<p className="flex items-center gap-2 text-sm font-medium text-accent-foreground">
 						<ShieldCheck className="size-4" aria-hidden="true" />

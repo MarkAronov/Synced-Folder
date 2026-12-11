@@ -5,7 +5,7 @@ export function Card({ className, ...props }: HTMLAttributes<HTMLElement>) {
 	return (
 		<section
 			className={cn(
-				'rounded-xl border bg-card text-card-foreground shadow-sm',
+				'flex min-h-0 flex-col rounded-xl border bg-card text-card-foreground shadow-sm',
 				className,
 			)}
 			{...props}
@@ -17,7 +17,9 @@ export function CardHeader({
 	className,
 	...props
 }: HTMLAttributes<HTMLDivElement>) {
-	return <div className={cn('space-y-1 px-6 pt-6', className)} {...props} />;
+	return (
+		<div className={cn('shrink-0 space-y-1 px-5 pt-4', className)} {...props} />
+	);
 }
 
 export function CardTitle({
@@ -40,5 +42,5 @@ export function CardContent({
 	className,
 	...props
 }: HTMLAttributes<HTMLDivElement>) {
-	return <div className={cn('px-6 py-5', className)} {...props} />;
+	return <div className={cn('min-h-0 px-5 py-4', className)} {...props} />;
 }

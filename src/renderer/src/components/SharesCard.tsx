@@ -38,14 +38,14 @@ export function SharesCard({ shares, partners, onRemove }: SharesCardProps) {
 		partners.find((p) => p.id === id)?.name ?? 'Unknown partner';
 
 	return (
-		<Card>
+		<Card className="min-h-32 flex-1">
 			<CardHeader>
 				<CardTitle>Shared folders</CardTitle>
 				<CardDescription>
 					Changes in either copy are sent to the other automatically.
 				</CardDescription>
 			</CardHeader>
-			<CardContent>
+			<CardContent className="flex-1 overflow-y-auto">
 				{shares.length === 0 ? (
 					<p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
 						Nothing is shared yet. Choose “Share a folder” next to a partner.
